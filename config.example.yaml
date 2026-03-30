@@ -1,0 +1,78 @@
+# 医嘱计费病历时间线断点检测工具 - 配置文件示例
+# 复制此文件为 config.yaml 并修改相应配置
+
+# 列名映射配置
+# 用于将数据文件中的中文列名映射为程序内部的标准字段名
+column_mapping:
+  # 医嘱数据列名映射
+  orders:
+    患者ID: patient_id
+    医嘱ID: order_id
+    医嘱时间: order_time
+    医嘱类型: order_type
+    项目名称: item_name
+    项目代码: item_code
+    状态: status
+    科室: department
+
+  # 计费数据列名映射
+  billing:
+    患者ID: patient_id
+    计费ID: billing_id
+    计费时间: billing_time
+    项目名称: item_name
+    项目代码: item_code
+    数量: quantity
+    单价: unit_price
+    总费用: total_price
+    关联医嘱ID: order_id_ref
+
+  # 病历数据列名映射
+  medical_records:
+    患者ID: patient_id
+    记录ID: record_id
+    记录时间: record_time
+    记录类型: record_type
+    内容: content
+    书写科室: author_department
+
+# 支持的时间格式列表
+# 程序会依次尝试解析，直到成功为止
+time_formats:
+  - "%Y-%m-%d %H:%M:%S"
+  - "%Y/%m/%d %H:%M:%S"
+  - "%Y-%m-%d %H:%M"
+  - "%Y/%m/%d %H:%M"
+  - "%Y-%m-%d"
+  - "%Y/%m/%d"
+  - "%Y%m%d %H:%M:%S"
+  - "%Y%m%d"
+
+# 断点置信度阈值（百分比）
+confidence_thresholds:
+  high: 80     # 高置信度阈值（>=80%为高置信度）
+  medium: 50   # 中置信度阈值（50-80%为中置信度，<50%为低置信度）
+
+# 检测规则参数
+detection_rules:
+  # 时间不一致容许范围（分钟）
+  # 医嘱和计费时间差小于此值时不报告时间不一致
+  time_tolerance_minutes: 5
+
+  # 是否启用特定检测规则
+  enable_billing_without_order: true        # 检测"计费但无对应医嘱"
+  enable_order_without_execution: true      # 检测"医嘱但无计费执行"
+  enable_order_without_medical_record: true # 检测"医嘱但无病历记录"
+  enable_time_inconsistency: true           # 检测"时间顺序矛盾"
+
+# 日志配置
+logging:
+  level: INFO        # 日志级别: DEBUG, INFO, WARNING, ERROR
+  log_dir: logs      # 日志目录
+  log_file: detector.log  # 日志文件名
+  console_output: true  # 是否输出到控制台
+
+# 报告配置
+report:
+  default_hospital_name: "医院"  # 默认医院名称
+  enable_chart: true              # 是否在HTML报告中包含图表
